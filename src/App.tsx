@@ -1,34 +1,42 @@
 import { useState } from 'react'
 import './App.css'
+import type { NotionFormData } from './types';
 
 function App() {
-  const [name, setName] = useState("")
-  const [expenseDescription, setExpenseDescription] = useState("")
-  const [day, setDay] = useState("")
+  // const [name, setName] = useState("")
+  // const [expenseDescription, setExpenseDescription] = useState("")
+  // const [day, setDay] = useState("")
+
+  const [values, setValues] = useState<NotionFormData>({
+    'name': "",
+    'expenseDescription': "",
+    'day': "Monday"
+  });
+
   const notionApiUrl = "http://localhost:4000/submit-notion-form"
 
   const options = [
-    { value: "monday", label: "Monday" },
-    { value: "tuesday", label: "Tuesday" },
-    { value: "wednesday", label: "Wednesday" },
-    { value: "thursday", label: "Thursday" },
-    { value: "friday", label: "Friday" },
-    { value: "saturday", label: "Saturday" },
-    { value: "sunday", label: "Sunday" }
+    { value: "Monday", label: "Monday" },
+    { value: "Tuesday", label: "Tuesday" },
+    { value: "Wednesday", label: "Wednesday" },
+    { value: "Thursday", label: "Thursday" },
+    { value: "Friday", label: "Friday" },
+    { value: "Saturday", label: "Saturday" },
+    { value: "Sunday", label: "Sunday" }
   ]
 
   function submitNotionForm() {
-    console.log("Form submitted: ", name, expenseDescription, day);
+    // console.log("Form submitted: ", name, expenseDescription, day);
     fetch(notionApiUrl, {
-      method: "post",
+      method: "POST",
       headers: {
         "Accept": "application/json",
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        name: name,
-        expenseDescription: expenseDescription,
-        day: day
+        name: values.name,
+        expenseDescription: values.expenseDescription,
+        day: values.day,
       })
     }).then((response) => response.json())
       .then(data => {
@@ -39,21 +47,38 @@ function App() {
       })
   }
 
+  const updateValue = (field: keyof NotionFormData, value: string | boolean) => {
+    setValues((values) => ({
+      ...values,
+      [field]: value.toString(),
+    }))
+  }
+
   return (
     <>
       <div className='App'>
         <div style={{ maxWidth: '500px', margin: '0 auto' }}>
-          <h1>Add to Notion</h1>
+          <h1>Add to Notion DB</h1>
           <p>Name</p>
-          <input type="text" id="name" onChange={(e) => setName(e.target.value)} />
+          <input
+            type="text"
+            id="name"
+            onChange={e => updateValue('name', e.target.value)} />
           <p>Expense Description</p>
-          <textarea onChange={(e) => setExpenseDescription(e.target.value)} rows={10} cols={25} />
+          <textarea
+            rows={10}
+            cols={25}
+            onChange={e => updateValue('expenseDescription', e.target.value)} />
           <div>
             <label htmlFor="options">Choose an option:</label>
-            <select id="options" name="options">
+            <select
+              id="options"
+              name="options"
+              value={values.day}
+              onChange={e => updateValue('day', e.target.value)}>
               {
                 options.map((item) => {
-                  return <option value={item.value}>{item.label}</option>
+                  return <option key={item.value} value={item.value}>{item.label}</option>
                 })
               }
               {/* <option value="item1">Item 1</option>
