@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 import type { NotionFormData } from './types';
+import FoodSpinner from './food-spinner';
 
 function App() {
   // const [name, setName] = useState("")
@@ -54,11 +55,19 @@ function App() {
     }))
   }
 
+  const startSpinner = () => {
+
+  }
+
   return (
     <>
       <div className='App'>
         <div style={{ maxWidth: '500px', margin: '0 auto' }}>
-          <h1>Add to Notion DB</h1>
+          <h1>GRUMBLING</h1>
+
+          <FoodSpinner />
+
+
           <p>Name</p>
           <input
             type="text"
