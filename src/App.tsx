@@ -1,29 +1,31 @@
-import { useState } from 'react'
 import './App.css'
+import FoodSpinner from './components/food-spinner';
+import SubmitForm from './components/submit-form';
+
+import React, { useState } from 'react'
 import type { NotionFormData } from './types';
-import FoodSpinner from './food-spinner';
+
 
 function App() {
-  // const [name, setName] = useState("")
-  // const [expenseDescription, setExpenseDescription] = useState("")
-  // const [day, setDay] = useState("")
+  const [selectedFood, setSelectedFood] = useState<string>("");
+  const [selectedAmount, setSelectedAmount] = useState<number>(0);
+  const [showSaveButton, setShowSaveButton] = useState<boolean>(false);
 
   const [values, setValues] = useState<NotionFormData>({
     'name': "",
     'expenseDescription': "",
-    'day': "Monday"
+    'amount': "0",
+    'week': ""
   });
 
   const notionApiUrl = "http://localhost:4000/submit-notion-form"
 
   const options = [
-    { value: "Monday", label: "Monday" },
-    { value: "Tuesday", label: "Tuesday" },
-    { value: "Wednesday", label: "Wednesday" },
-    { value: "Thursday", label: "Thursday" },
-    { value: "Friday", label: "Friday" },
-    { value: "Saturday", label: "Saturday" },
-    { value: "Sunday", label: "Sunday" }
+    { value: "1st", label: "1st Week" },
+    { value: "2nd", label: "2nd Week" },
+    { value: "3rd", label: "3rd Week" },
+    { value: "4th", label: "4th Week" },
+    { value: "5th", label: "5th Week" },
   ]
 
   function submitNotionForm() {
@@ -37,7 +39,8 @@ function App() {
       body: JSON.stringify({
         name: values.name,
         expenseDescription: values.expenseDescription,
-        day: values.day,
+        amount: values.amount,
+        week: values.week,
       })
     }).then((response) => response.json())
       .then(data => {
@@ -54,50 +57,33 @@ function App() {
       [field]: value.toString(),
     }))
   }
-
-  const startSpinner = () => {
-
-  }
+  // const [name, setName] = useState("")
+  // const [expenseDescription, setExpenseDescription] = useState("")
+  // const [day, setDay] = useState("")
 
   return (
     <>
       <div className='App'>
-        <div style={{ maxWidth: '500px', margin: '0 auto' }}>
+        <div style={{
+          maxWidth: '500px',
+          maxHeight: '100vh',
+          margin: '0 auto',
+        }}>
           <h1>GRUMBLIN'</h1>
-
-          <FoodSpinner />
-
-
-          <p>Name</p>
-          <input
-            type="text"
-            id="name"
-            onChange={e => updateValue('name', e.target.value)} />
-          <p>Expense Description</p>
-          <textarea
-            rows={10}
-            cols={25}
-            onChange={e => updateValue('expenseDescription', e.target.value)} />
-          <div>
-            <label htmlFor="options">Choose an option:</label>
-            <select
-              id="options"
-              name="options"
-              value={values.day}
-              onChange={e => updateValue('day', e.target.value)}>
-              {
-                options.map((item) => {
-                  return <option key={item.value} value={item.value}>{item.label}</option>
-                })
-              }
-              {/* <option value="item1">Item 1</option>
-              <option value="item2">Item 2</option> */}
-            </select>
-          </div>
-
-          <div>
-            <button onClick={submitNotionForm}>Submit</button>
-          </div>
+          <FoodSpinner
+            setSelectedFood={setSelectedFood}
+            setSelectedAmount={setSelectedAmount}
+            setShowSaveButton={setShowSaveButton}
+          />
+          <SubmitForm
+            updateValue={updateValue}
+            submitNotionForm={submitNotionForm}
+            values={values}
+            options={options}
+            selectedFood={selectedFood}
+            selectedPrice={selectedAmount}
+            showSaveButton={showSaveButton}
+          />
         </div>
       </div>
     </>

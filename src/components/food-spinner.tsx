@@ -1,17 +1,26 @@
-import { useEffect, useState } from 'react'
-import type { Food } from './types';
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import type { Food } from '../types';
+import goblinbg from '../assets/goblin2.jpg';
 
-function FoodSpinner() {
+interface FoodSpinnerProps {
+    setSelectedFood: Dispatch<SetStateAction<string>>;
+    setSelectedAmount: Dispatch<SetStateAction<number>>;
+    setShowSaveButton: Dispatch<SetStateAction<boolean>>;
+}
+
+function FoodSpinner({ setSelectedFood, setSelectedAmount, setShowSaveButton }: FoodSpinnerProps) {
     const [foods, setFoods] = useState<Food[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [isSpinning, setIsSpinning] = useState<boolean>(false);
     const [chosen, setChosen] = useState<Food | null>(null);
     const [currentIndex, setCurrentIndex] = useState<number>(0);
+    const [hasStarted, setHasStarted] = useState<boolean>(false);
 
     interface FoodHolder {
         id: string;
         name: string;
         price: number;
+        week: string;
     }
 
     useEffect(() => {
@@ -37,10 +46,11 @@ function FoodSpinner() {
 
         setIsSpinning(true);
         setChosen(chosen); // Keep current choice if it's still valid
+        setHasStarted(true);
 
         let speed = 50;
         let cycles = 0;
-        const totalCycles = 30 + Math.floor(Math.random() * 15);
+        const totalCycles = 10 + Math.floor(Math.random() * 10);
 
         const cycle = () => {
             setCurrentIndex((prevIndex) => (prevIndex + 1) % foods.length);
@@ -59,6 +69,9 @@ function FoodSpinner() {
                 // console.log("Chosen food: ", chosen)
                 const finalIndex = (currentIndex + totalCycles) % foods.length;
                 setChosen(foods[finalIndex]);  // ✅ Now it matches!
+                setSelectedFood(foods[finalIndex].name);
+                setSelectedAmount(foods[finalIndex].price);
+                setShowSaveButton(true);
             }
         };
 
@@ -74,16 +87,18 @@ function FoodSpinner() {
             <p>Annyeong ulam seyo?</p>
 
             {/* Visual Display Board */}
-            <div>
-                <div style={{
-                    backgroundColor: isSpinning ? '' : '',
-                    transform: isSpinning ? 'scale(1.05)' : 'scale(1)',
-                    marginTop: '20px',
-                }}>
-                    <span >{foods[currentIndex].name}</span>
-                    {/* <span >${foods[currentIndex].price.toFixed(2)}</span> */}
+            {hasStarted && (
+                <div>
+                    <div style={{
+                        backgroundColor: isSpinning ? '' : '',
+                        transform: isSpinning ? 'scale(1.05)' : 'scale(1)',
+                        marginTop: '20px',
+                    }}>
+                        <p style={{ color: 'white' }}>{foods[currentIndex].name}</p>
+                        {/* <span >${foods[currentIndex].price.toFixed(2)}</span> */}
+                    </div>
                 </div>
-            </div>
+            )}
 
             {/* Spin Button */}
             <button
@@ -95,19 +110,34 @@ function FoodSpinner() {
                     marginTop: '20px',
                     marginBottom: '20px',
                     border: isSpinning ? '2px solid #9ca3af' : '2px solid #009698',
-                    'border-radius': '30px',
+                    borderRadius: '30px',
                     cursor: isSpinning ? 'not-allowed' : 'pointer',
                     width: '250px',
                 }}
             >
-                {isSpinning ? 'Spinning...' : 'HELP HANNA! 😫'}
+                {isSpinning ? 'Spinning...' : 'HELP HANNA 😫'}
             </button>
 
             {/* Chosen Modal/Message */}
             {
                 chosen && !isSpinning && (
-                    <div>
-                        <strong>{chosen.name}</strong> was chosen!
+                    <div style={{
+                        justifyItems: 'center',
+                    }}>
+                        <div style={{
+                            width: '400px',
+                            height: '200px',
+                            // display: 'flex',
+                            backgroundSize: 'contain',
+                            backgroundRepeat: 'no-repeat',
+                            backgroundPosition: 'center',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url(${goblinbg})`,
+                        }}>
+                            <div style={{ height: '22vh' }}></div>
+                            <strong>{chosen.name}</strong> has been chosen.
+                        </div>
                     </div>
                 )
             }
