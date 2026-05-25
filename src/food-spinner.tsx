@@ -36,7 +36,7 @@ function FoodSpinner() {
         if (foods.length === 0 || isSpinning) return;
 
         setIsSpinning(true);
-        // setChosen(chosen); // Keep current choice if it's still valid
+        setChosen(chosen); // Keep current choice if it's still valid
 
         let speed = 50;
         let cycles = 0;
@@ -55,8 +55,10 @@ function FoodSpinner() {
                 setTimeout(cycle, speed);
             } else {
                 setIsSpinning(false);
-                setChosen(foods[currentIndex]);
-                console.log("Chosen food: ", chosen)
+                // setChosen(foods[currentIndex]);
+                // console.log("Chosen food: ", chosen)
+                const finalIndex = (currentIndex + totalCycles) % foods.length;
+                setChosen(foods[finalIndex]);  // ✅ Now it matches!
             }
         };
 
@@ -98,7 +100,7 @@ function FoodSpinner() {
                     width: '250px',
                 }}
             >
-                {isSpinning ? 'Spinning...' : 'HELP HANNA DECIDE!'}
+                {isSpinning ? 'Spinning...' : 'HELP HANNA! 😫'}
             </button>
 
             {/* Chosen Modal/Message */}

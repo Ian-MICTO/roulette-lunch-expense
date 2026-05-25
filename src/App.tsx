@@ -63,7 +63,7 @@ function App() {
     <>
       <div className='App'>
         <div style={{ maxWidth: '500px', margin: '0 auto' }}>
-          <h1>GRUMBLING</h1>
+          <h1>GRUMBLIN'</h1>
 
           <FoodSpinner />
 
