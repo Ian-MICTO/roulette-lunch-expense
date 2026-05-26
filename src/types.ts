@@ -1,8 +1,8 @@
 export type NotionFormData = {
     'name': string;
     'expenseDescription': string;
-    'amount': string;
-    'week': string;
+    'price': string;
+    'tag': string;
 }
 
 // type Parent = {
@@ -26,6 +26,6 @@ export type NotionFormData = {
 export interface Food {
     'id': string;
     'name': string;
-    'price': number;
-    'week': string;
+    'price': string;
+    'tag': string;
 }

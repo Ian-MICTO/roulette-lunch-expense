@@ -7,25 +7,20 @@ import type { NotionFormData } from './types';
 
 
 function App() {
-  const [selectedFood, setSelectedFood] = useState<string>("");
-  const [selectedAmount, setSelectedAmount] = useState<number>(0);
   const [showSaveButton, setShowSaveButton] = useState<boolean>(false);
 
   const [values, setValues] = useState<NotionFormData>({
     'name': "",
     'expenseDescription': "",
-    'amount': "0",
-    'week': ""
+    'price': "0",
+    'tag': ""
   });
 
   const notionApiUrl = "http://localhost:4000/submit-notion-form"
 
-  const options = [
-    { value: "1st", label: "1st Week" },
-    { value: "2nd", label: "2nd Week" },
-    { value: "3rd", label: "3rd Week" },
-    { value: "4th", label: "4th Week" },
-    { value: "5th", label: "5th Week" },
+  const tagOptions = [
+    { value: "real", label: "Real Data" },
+    { value: "test", label: "Test Data" }
   ]
 
   function submitNotionForm() {
@@ -39,8 +34,8 @@ function App() {
       body: JSON.stringify({
         name: values.name,
         expenseDescription: values.expenseDescription,
-        amount: values.amount,
-        week: values.week,
+        price: values.price,
+        tag: values.tag,
       })
     }).then((response) => response.json())
       .then(data => {
@@ -57,9 +52,6 @@ function App() {
       [field]: value.toString(),
     }))
   }
-  // const [name, setName] = useState("")
-  // const [expenseDescription, setExpenseDescription] = useState("")
-  // const [day, setDay] = useState("")
 
   return (
     <>
@@ -71,17 +63,16 @@ function App() {
         }}>
           <h1>GRUMBLIN'</h1>
           <FoodSpinner
-            setSelectedFood={setSelectedFood}
-            setSelectedAmount={setSelectedAmount}
             setShowSaveButton={setShowSaveButton}
+            updateValue={updateValue}
           />
           <SubmitForm
             updateValue={updateValue}
             submitNotionForm={submitNotionForm}
             values={values}
-            options={options}
-            selectedFood={selectedFood}
-            selectedPrice={selectedAmount}
+            options={tagOptions}
+            selectedFood={values.name}
+            selectedPrice={values.price}
             showSaveButton={showSaveButton}
           />
         </div>

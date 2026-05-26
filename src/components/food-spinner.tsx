@@ -1,14 +1,13 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
-import type { Food } from '../types';
+import type { Food, NotionFormData } from '../types';
 import goblinbg from '../assets/goblin2.jpg';
 
 interface FoodSpinnerProps {
-    setSelectedFood: Dispatch<SetStateAction<string>>;
-    setSelectedAmount: Dispatch<SetStateAction<number>>;
     setShowSaveButton: Dispatch<SetStateAction<boolean>>;
+    updateValue: (field: keyof NotionFormData, value: string) => void;
 }
 
-function FoodSpinner({ setSelectedFood, setSelectedAmount, setShowSaveButton }: FoodSpinnerProps) {
+function FoodSpinner({ setShowSaveButton, updateValue }: FoodSpinnerProps) {
     const [foods, setFoods] = useState<Food[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [isSpinning, setIsSpinning] = useState<boolean>(false);
@@ -19,8 +18,8 @@ function FoodSpinner({ setSelectedFood, setSelectedAmount, setShowSaveButton }: 
     interface FoodHolder {
         id: string;
         name: string;
-        price: number;
-        week: string;
+        price: string;
+        tag: string;
     }
 
     useEffect(() => {
@@ -69,8 +68,8 @@ function FoodSpinner({ setSelectedFood, setSelectedAmount, setShowSaveButton }: 
                 // console.log("Chosen food: ", chosen)
                 const finalIndex = (currentIndex + totalCycles) % foods.length;
                 setChosen(foods[finalIndex]);  // ✅ Now it matches!
-                setSelectedFood(foods[finalIndex].name);
-                setSelectedAmount(foods[finalIndex].price);
+                updateValue('name', foods[finalIndex].name);
+                updateValue('price', foods[finalIndex].price);
                 setShowSaveButton(true);
             }
         };
@@ -135,7 +134,7 @@ function FoodSpinner({ setSelectedFood, setSelectedAmount, setShowSaveButton }: 
                             alignItems: 'center',
                             backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url(${goblinbg})`,
                         }}>
-                            <div style={{ height: '22vh' }}></div>
+                            <div style={{ height: '19vh' }}></div>
                             <strong>{chosen.name}</strong> has been chosen.
                         </div>
                     </div>
