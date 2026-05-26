@@ -77,6 +77,8 @@ function SubmitForm({ updateValue, submitNotionForm, values, options, selectedFo
                     </div>
                 )
             }
+            <br />
+            <br />
         </div>
     )
 }

@@ -13,7 +13,7 @@ function App() {
     'name': "",
     'expenseDescription': "",
     'price': "0",
-    'tag': ""
+    'tag': "test"
   });
 
   const notionApiUrl = "http://localhost:4000/submit-notion-form"
