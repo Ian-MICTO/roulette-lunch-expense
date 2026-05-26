@@ -114,7 +114,7 @@ function FoodSpinner({ setShowSaveButton, updateValue }: FoodSpinnerProps) {
                     width: '250px',
                 }}
             >
-                {isSpinning ? 'Spinning...' : 'HELP HANNA 😫'}
+                {isSpinning ? 'Spinning...' : 'SPIN ROULETTE'}
             </button>
 
             {/* Chosen Modal/Message */}
