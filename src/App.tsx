@@ -14,7 +14,7 @@ function App() {
     'expenseDescription': "",
     'price': "0",
     'tag': "test",
-    'riceQuantity': "0"
+    'riceQuantity': "1"
   });
 
   const notionApiBaseUrl = "http://localhost:4000"

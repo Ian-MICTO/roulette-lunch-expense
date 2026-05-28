@@ -9,6 +9,7 @@ interface SubmitFormProps {
         expenseDescription: string;
         price: string;
         tag: string;
+        riceQuantity: string;
     };
     options: {
         value: string;
@@ -21,8 +22,6 @@ interface SubmitFormProps {
 }
 
 function SubmitForm({ updateValue, values, options, selectedFood, selectedPrice, showSaveButton, baseUrl }: SubmitFormProps) {
-    // const 
-
     interface TagHolder {
         id: string;
         name: string;
@@ -68,46 +67,58 @@ function SubmitForm({ updateValue, values, options, selectedFood, selectedPrice,
             })
     }
 
+    function recalculatePrice(priceQty: number, price: number) {
+        const currentPrice = price;
+        let ricePrice = 12 * priceQty;
+        let newPrice = price + ricePrice
+        values.price += newPrice == 0 ? currentPrice : newPrice
+    }
+
     return (
         <div >
-            <br />
-            <br />
-            <p>Name</p>
-            <input
-                type="text"
-                id="name"
-                value={selectedFood}
-                disabled
-            // onChange={e => updateValue('name', e.target.value)}
-            />
-            <br />
-            <br />
-            <p>Price</p>
-            <input
-                type="number"
-                id="name"
-                value={selectedPrice}
-                disabled
-            />
-            <br />
-            <br />
-            <p>Rice Quantity</p>
-            <input
-                type="number"
-                id="riceQuantity"
-                // value={values.riceQuantity}
-                onChange={e => updateValue('riceQuantity', e.target.value)}
-                min="0"
-            />
-            <br />
-            <br />
-            <p>Expense Description</p>
-            <textarea
-                rows={10}
-                cols={25}
-                onChange={e => updateValue('expenseDescription', e.target.value)} />
-            <br />
-            <br />
+            {showSaveButton && (<div>
+                <br />
+                <br />
+                <p>Name</p>
+                <input
+                    type="text"
+                    id="name"
+                    value={selectedFood}
+                    disabled
+                // onChange={e => updateValue('name', e.target.value)}
+                />
+                <br />
+                <br />
+                <p>Price</p>
+                <input
+                    type="number"
+                    id="name"
+                    value={selectedPrice}
+                    disabled
+                />
+                <br />
+                <br />
+                <p>Rice Quantity</p>
+                <input
+                    type="number"
+                    id="riceQuantity"
+                    value={values.riceQuantity}
+                    onChange={e => {
+                        updateValue('riceQuantity', e.target.value)
+                        recalculatePrice(Number(e.target.value), Number(values.price))
+                    }}
+                    min="0"
+                />
+                <br />
+                <br />
+                <p>Expense Description</p>
+                <textarea
+                    rows={10}
+                    cols={25}
+                    onChange={e => updateValue('expenseDescription', e.target.value)} />
+                <br />
+                <br />
+            </div>)}
             <div>
                 <label htmlFor="options">Tag:</label>
             </div>
@@ -128,7 +139,6 @@ function SubmitForm({ updateValue, values, options, selectedFood, selectedPrice,
             </div>
             <br />
             <br />
-
             {
                 showSaveButton && (
                     <div>
