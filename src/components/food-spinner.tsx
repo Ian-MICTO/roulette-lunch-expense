@@ -5,9 +5,10 @@ import goblinbg from '../assets/goblin2.jpg';
 interface FoodSpinnerProps {
     setShowSaveButton: Dispatch<SetStateAction<boolean>>;
     updateValue: (field: keyof NotionFormData, value: string) => void;
+    baseUrl: string;
 }
 
-function FoodSpinner({ setShowSaveButton, updateValue }: FoodSpinnerProps) {
+function FoodSpinner({ setShowSaveButton, updateValue, baseUrl }: FoodSpinnerProps) {
     const [foods, setFoods] = useState<Food[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [isSpinning, setIsSpinning] = useState<boolean>(false);
@@ -23,7 +24,7 @@ function FoodSpinner({ setShowSaveButton, updateValue }: FoodSpinnerProps) {
     }
 
     useEffect(() => {
-        fetch('http://localhost:4000/get-food-list')
+        fetch(`${baseUrl}/get-food-list`)
             .then((res) => res.json())
             .then((resData) => {
                 console.log("foods array: ", resData.data);

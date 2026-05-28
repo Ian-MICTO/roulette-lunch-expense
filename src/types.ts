@@ -3,6 +3,7 @@ export type NotionFormData = {
     'expenseDescription': string;
     'price': string;
     'tag': string;
+    'riceQuantity': string;
 }
 
 // type Parent = {

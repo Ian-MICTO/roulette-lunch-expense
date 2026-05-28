@@ -1,8 +1,9 @@
+import { useEffect } from "react";
 import type { NotionFormData } from "../types";
 
 interface SubmitFormProps {
     updateValue: (field: keyof NotionFormData, value: string) => void;
-    submitNotionForm: () => void;
+    // submitNotionForm: () => void;
     values: {
         name: string;
         expenseDescription: string;
@@ -16,9 +17,57 @@ interface SubmitFormProps {
     selectedFood?: string;
     selectedPrice?: string;
     showSaveButton: boolean;
+    baseUrl: string;
 }
 
-function SubmitForm({ updateValue, submitNotionForm, values, options, selectedFood, selectedPrice, showSaveButton }: SubmitFormProps) {
+function SubmitForm({ updateValue, values, options, selectedFood, selectedPrice, showSaveButton, baseUrl }: SubmitFormProps) {
+    // const 
+
+    interface TagHolder {
+        id: string;
+        name: string;
+    }
+
+    // useEffect(() => {
+    //     // fetchTagOptions(notionApiBaseUrl)
+    //     fetch(`${baseUrl}/get-tag-options`)
+    //         .then((res) => res.json())
+    //         .then((resData) => {
+    //             if (resData.success && resData.data.length > 0) {
+    //                 resData.data.forEach((item: TagHolder, index: number) => {
+    //                     setFoods((prevFoods) => [...prevFoods, item]);
+    //                 });
+    //             }
+    //         })
+    //         .then(setTagOptions)
+    //         .catch(err => console.error('Error fetching tags:', err))
+    //         .finally(() => setLoading(false))
+    // }, [])
+
+    function submitNotionForm() {
+        // console.log("Form submitted: ", name, expenseDescription, day);
+        fetch(`${baseUrl}/submit-notion-form`, {
+            method: "POST",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: values.name,
+                expenseDescription: values.expenseDescription,
+                price: values.price,
+                tag: values.tag,
+                // riceQuantity: values.riceQuantity,
+            })
+        }).then((response) => response.json())
+            .then(data => {
+                console.log("success!", data)
+                console.log(data.body)
+            }).catch((err) => {
+                console.log('Error: ', err)
+            })
+    }
+
     return (
         <div >
             <br />
@@ -42,6 +91,16 @@ function SubmitForm({ updateValue, submitNotionForm, values, options, selectedFo
             />
             <br />
             <br />
+            <p>Rice Quantity</p>
+            <input
+                type="number"
+                id="riceQuantity"
+                // value={values.riceQuantity}
+                onChange={e => updateValue('riceQuantity', e.target.value)}
+                min="0"
+            />
+            <br />
+            <br />
             <p>Expense Description</p>
             <textarea
                 rows={10}
@@ -50,7 +109,7 @@ function SubmitForm({ updateValue, submitNotionForm, values, options, selectedFo
             <br />
             <br />
             <div>
-                <label htmlFor="options">Week:</label>
+                <label htmlFor="options">Tag:</label>
             </div>
             <div>
                 <select
