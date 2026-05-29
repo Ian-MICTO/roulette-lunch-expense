@@ -1,27 +1,22 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
-import type { Food, NotionFormData } from '../types';
+import type { Food, NotionFormData, TagOption } from '../types';
 import goblinbg from '../assets/goblin2.jpg';
 
 interface FoodSpinnerProps {
     setShowSaveButton: Dispatch<SetStateAction<boolean>>;
     updateValue: (field: keyof NotionFormData, value: string) => void;
+    setRicePrice: Dispatch<SetStateAction<number>>;
     baseUrl: string;
 }
 
-function FoodSpinner({ setShowSaveButton, updateValue, baseUrl }: FoodSpinnerProps) {
+function FoodSpinner({ setShowSaveButton, updateValue, setRicePrice, baseUrl }: FoodSpinnerProps) {
     const [foods, setFoods] = useState<Food[]>([]);
+    // const [rice, setRice] = useState<Food[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [isSpinning, setIsSpinning] = useState<boolean>(false);
     const [chosen, setChosen] = useState<Food | null>(null);
     const [currentIndex, setCurrentIndex] = useState<number>(0);
     const [hasStarted, setHasStarted] = useState<boolean>(false);
-
-    interface FoodHolder {
-        id: string;
-        name: string;
-        price: string;
-        tag: string;
-    }
 
     useEffect(() => {
         fetch(`${baseUrl}/get-food-list`)
@@ -29,9 +24,7 @@ function FoodSpinner({ setShowSaveButton, updateValue, baseUrl }: FoodSpinnerPro
             .then((resData) => {
                 console.log("foods array: ", resData.data);
                 if (resData.success && resData.data.length > 0) {
-                    resData.data.forEach((item: FoodHolder, index: number) => {
-                        setFoods((prevFoods) => [...prevFoods, item]);
-                    });
+                    setFoods(resData.data);
                 }
                 // console.log("Foods total: ", foods);
             })
@@ -68,7 +61,7 @@ function FoodSpinner({ setShowSaveButton, updateValue, baseUrl }: FoodSpinnerPro
                 // setChosen(foods[currentIndex]);
                 // console.log("Chosen food: ", chosen)
                 const finalIndex = (currentIndex + totalCycles) % foods.length;
-                setChosen(foods[finalIndex]);  // ✅ Now it matches!
+                setChosen(foods[finalIndex]);  // Now it matches!
                 updateValue('name', foods[finalIndex].name);
                 updateValue('price', foods[finalIndex].price);
                 setShowSaveButton(true);
@@ -78,14 +71,31 @@ function FoodSpinner({ setShowSaveButton, updateValue, baseUrl }: FoodSpinnerPro
         setTimeout(cycle, speed);
     }
 
+    // function getRice() {
+    //     fetch(`${baseUrl}/get-rice`)
+    //         .then((res) => res.json())
+    //         .then((resData) => {
+    //             console.log("rice array: ", resData.data);
+    //             if (resData.success && resData.data.length > 0) {
+    //                 resData.data.forEach((item: Food, index: number) => {
+    //                     setRice((prevFoods) => [...prevFoods, item]);
+    //                     setRicePrice(Number(item.price))
+    //                 });
+    //             }
+    //             // console.log("Foods total: ", foods);
+    //         })
+    //         .catch((err) => {
+    //             console.log("Error loading foods: ", err)
+    //         })
+    //         .finally(() => setLoading(false));
+    // }
+
     if (loading) return <p>Gathering prize pool from Notion...</p>
     if (foods.length === 0) return <p>No items found in your Notion database.</p>;
 
     return (
         <div>
-
             <p>Annyeong ulam seyo?</p>
-
             {/* Visual Display Board */}
             {hasStarted && (
                 <div>

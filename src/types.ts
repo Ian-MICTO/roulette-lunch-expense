@@ -4,6 +4,8 @@ export type NotionFormData = {
     'price': string;
     'tag': string;
     'riceQuantity': string;
+    'ricePrice': string;
+    'week': string;
 }
 
 export interface Food {
@@ -11,4 +13,15 @@ export interface Food {
     'name': string;
     'price': string;
     'tag': string;
+}
+
+export interface TagOption {
+    'id': string;
+    'name': string;
+}
+
+export interface WeekOption {
+    'id': string;
+    'name': string;
+    'color': string;
 }

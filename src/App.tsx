@@ -2,29 +2,30 @@ import './App.css'
 import FoodSpinner from './components/food-spinner';
 import SubmitForm from './components/submit-form';
 
-import { useState } from 'react'
-import type { NotionFormData } from './types';
+import { useEffect, useState } from 'react'
+import type { NotionFormData, TagOption, WeekOption } from './types';
 
 
 function App() {
   const [showSaveButton, setShowSaveButton] = useState<boolean>(false);
+  const [ricePrice, setRicePrice] = useState<number>(0);
+  const [total, setTotal] = useState<number>(0);
 
   const [values, setValues] = useState<NotionFormData>({
     'name': "",
     'expenseDescription': "",
     'price': "0",
     'tag': "test",
-    'riceQuantity': "1"
+    'riceQuantity': "1",
+    'ricePrice': "12",
+    'week': "1st",
   });
 
-  const notionApiBaseUrl = "http://localhost:4000"
+  const notionApiBaseUrl = "https://js-notion-api.vercel.app"
   // const notionApiBaseUrl = "http://localhost:4000/submit-notion-form"
 
-
-  const tagOptions = [
-    { value: "real", label: "Real Data" },
-    { value: "test", label: "Test Data" }
-  ]
+  // const [tagOptions, setTagOptions] = useState<TagOption[]>([]);
+  // const [weekOptions, setWeekOptions] = useState<WeekOption[]>([]);
 
   const updateValue = (field: keyof NotionFormData, value: string | boolean) => {
     setValues((values) => ({
@@ -45,16 +46,21 @@ function App() {
           <FoodSpinner
             setShowSaveButton={setShowSaveButton}
             updateValue={updateValue}
+            setRicePrice={setRicePrice}
             baseUrl={notionApiBaseUrl}
           />
           <SubmitForm
             updateValue={updateValue}
             // submitNotionForm={submitNotionForm}
+            setRicePrice={setRicePrice}
+            setTotal={setTotal}
+            total={total}
             values={values}
-            options={tagOptions}
+            // options={tagOptions}
             selectedFood={values.name}
             selectedPrice={values.price}
             showSaveButton={showSaveButton}
+            ricePrice={ricePrice}
             baseUrl={notionApiBaseUrl}
           />
         </div>
