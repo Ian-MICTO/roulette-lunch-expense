@@ -5,13 +5,15 @@ import goblinbg from '../assets/goblin2.jpg';
 interface FoodSpinnerProps {
     setShowSaveButton: Dispatch<SetStateAction<boolean>>;
     updateValue: (field: keyof NotionFormData, value: string) => void;
-    setRicePrice: Dispatch<SetStateAction<number>>;
+    // setRicePrice: Dispatch<SetStateAction<number>>;
+    setTotal: Dispatch<SetStateAction<number>>;
+    setRice: Dispatch<SetStateAction<Food[]>>;
+    rice: Food[];
     baseUrl: string;
 }
 
-function FoodSpinner({ setShowSaveButton, updateValue, setRicePrice, baseUrl }: FoodSpinnerProps) {
+function FoodSpinner({ setShowSaveButton, updateValue, setTotal, setRice, rice, baseUrl }: FoodSpinnerProps) {
     const [foods, setFoods] = useState<Food[]>([]);
-    // const [rice, setRice] = useState<Food[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [isSpinning, setIsSpinning] = useState<boolean>(false);
     const [chosen, setChosen] = useState<Food | null>(null);
@@ -32,6 +34,24 @@ function FoodSpinner({ setShowSaveButton, updateValue, setRicePrice, baseUrl }: 
                 console.log("Error loading foods: ", err)
             })
             .finally(() => setLoading(false));
+    }, []);
+
+    useEffect(() => {
+        fetch(`${baseUrl}/get-rice`)
+            .then((res) => res.json())
+            .then((resData) => {
+                console.log("rice array: ", resData.data);
+                if (resData.success && resData.data.length > 0) {
+                    resData.data.forEach((item: Food, index: number) => {
+                        setRice((prevFoods) => [...prevFoods, item]);
+                    });
+                }
+                // console.log("Foods total: ", foods);
+            })
+            .catch((err) => {
+                console.log("Error loading foods: ", err)
+            })
+        // .finally(() => setLoading(false));
     }, []);
 
     const startRandomizer = () => {
@@ -65,6 +85,8 @@ function FoodSpinner({ setShowSaveButton, updateValue, setRicePrice, baseUrl }: 
                 updateValue('name', foods[finalIndex].name);
                 updateValue('price', foods[finalIndex].price);
                 setShowSaveButton(true);
+                setTotal(Number(foods[finalIndex].price) + Number(rice[0].price));
+                console.log("test here!!")
             }
         };
 
@@ -96,6 +118,27 @@ function FoodSpinner({ setShowSaveButton, updateValue, setRicePrice, baseUrl }: 
     return (
         <div>
             <p>Annyeong ulam seyo?</p>
+            <div>
+                <label htmlFor="weeks">Week:</label>
+            </div>
+            <div>
+                <select
+                    id="weeks"
+                    name="weeks"
+                    // value={values.week}
+                    onChange={e => {
+                        updateValue('week', e.target.value)
+                        console.log("week selected: ", e.target.value)
+                    }}>
+                    {/* {
+                            weekOptions.map((item) => {
+                                return <option key={item.id} value={item.name}>{item.name}</option>
+                            })
+                        } */}
+                    {/* <option value="item1">Item 1</option>
+                  <option value="item2">Item 2</option> */}
+                </select>
+            </div>
             {/* Visual Display Board */}
             {hasStarted && (
                 <div>

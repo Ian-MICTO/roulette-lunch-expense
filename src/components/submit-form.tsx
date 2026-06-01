@@ -10,17 +10,28 @@ interface SubmitFormProps {
     selectedFood?: string;
     selectedPrice?: string;
     showSaveButton: boolean;
-    ricePrice: number;
-    setRicePrice: Dispatch<SetStateAction<number>>;
+    rice: Food[];
+    // setRicePrice: Dispatch<SetStateAction<number>>;
     setTotal: Dispatch<SetStateAction<number>>;
     total: number;
     baseUrl: string;
 }
 
-function SubmitForm({ updateValue, values, selectedFood, selectedPrice, showSaveButton, ricePrice, setTotal, setRicePrice, total, baseUrl }: SubmitFormProps) {
+function SubmitForm({
+    updateValue,
+    values,
+    selectedFood,
+    selectedPrice,
+    showSaveButton,
+    setTotal,
+    total,
+    rice,
+    baseUrl
+}: SubmitFormProps) {
 
     // const [total, setTotal] = useState<number>(0);
-    const [rice, setRice] = useState<Food[]>([]);
+    // const [rice, setRice] = useState<Food[]>([]);
+    const [ricePrice, setRicePrice] = useState<number>(0);
     const [tagOptions, setTagOptions] = useState<TagOption[]>([]);
     const [weekOptions, setWeekOptions] = useState<WeekOption[]>([]);
 
@@ -37,25 +48,6 @@ function SubmitForm({ updateValue, values, selectedFood, selectedPrice, showSave
     }, [])
 
     useEffect(() => {
-        fetch(`${baseUrl}/get-rice`)
-            .then((res) => res.json())
-            .then((resData) => {
-                console.log("rice array: ", resData.data);
-                if (resData.success && resData.data.length > 0) {
-                    resData.data.forEach((item: Food, index: number) => {
-                        setRice((prevFoods) => [...prevFoods, item]);
-                        setRicePrice(Number(item.price))
-                    });
-                }
-                // console.log("Foods total: ", foods);
-            })
-            .catch((err) => {
-                console.log("Error loading foods: ", err)
-            })
-        // .finally(() => setLoading(false));
-    }, []);
-
-    useEffect(() => {
         fetch(`${baseUrl}/get-week-options`)
             .then((res) => res.json())
             .then((resData) => {
@@ -63,11 +55,18 @@ function SubmitForm({ updateValue, values, selectedFood, selectedPrice, showSave
                     setWeekOptions(resData.data);
                 }
             })
-            .catch(err => console.error('Error fetching tags:', err))
-    })
+            .catch(err => console.error('Error fetching weeks:', err))
+    }, [])
+
+    // Initialize ricePrice when rice data is available
+    useEffect(() => {
+        if (rice && rice.length > 0 && rice[0]?.price) {
+            setRicePrice(Number(rice[0].price));
+        }
+    }, [rice])
 
     function submitNotionForm() {
-        // console.log("Form submitted: ", name, expenseDescription, day);
+        // console.log("Form submitted: ", values.name, values.expenseDescription, values.price, values.tag, values.riceQuantity, values.ricePrice, values.week);
         fetch(`${baseUrl}/submit-notion-form`, {
             method: "POST",
             headers: {
@@ -81,6 +80,7 @@ function SubmitForm({ updateValue, values, selectedFood, selectedPrice, showSave
                 tag: values.tag,
                 riceQuantity: values.riceQuantity,
                 ricePrice: values.ricePrice,
+                week: values.week,
             })
         }).then((response) => response.json())
             .then(data => {
@@ -92,20 +92,18 @@ function SubmitForm({ updateValue, values, selectedFood, selectedPrice, showSave
     }
 
     function recalculatePrice(priceQty: number, price: number) {
-        const originalPrice = price;
-        let ricePrice = 12 * priceQty;
-        let newPrice = price + ricePrice
+        const basePrice = rice ? Number(rice[0]?.price) : ricePrice;
+        const newRicePrice = basePrice * priceQty;
+        const priceTotal = price + newRicePrice;
+        console.log("basePrice per unit: ", basePrice)
 
-        console.log("originalprice: ", originalPrice)
         console.log("price: ", price)
         console.log("riceprice: ", ricePrice)
-        console.log("newprice: ", newPrice)
+        console.log("newprice: ", priceTotal) //total: food + rice(qty)
+        console.log("total: ", total)
 
-        setTotal(newPrice)
-        setRicePrice(ricePrice)
-        // updateValue('price', "0");
-        // updateValue('price', newPrice.toString());
-        // values.price += newPrice == 0 ? currentPrice : newPrice
+        setRicePrice(newRicePrice)
+        setTotal(priceTotal)
     }
 
     return (
@@ -153,6 +151,7 @@ function SubmitForm({ updateValue, values, selectedFood, selectedPrice, showSave
                             onChange={e => {
                                 updateValue('riceQuantity', e.target.value)
                                 // updateValue('price', "0")
+                                console.log("rice object: ", rice)
                                 recalculatePrice(Number(e.target.value), Number(values.price))
                             }}
                             min="0"
@@ -166,7 +165,7 @@ function SubmitForm({ updateValue, values, selectedFood, selectedPrice, showSave
                 <input
                     type="number"
                     id="total"
-                    value={total == 0 ? selectedPrice : total}
+                    value={total == 0 ? Number(selectedPrice) : total}
                     disabled
                 />
                 <br />
@@ -179,15 +178,15 @@ function SubmitForm({ updateValue, values, selectedFood, selectedPrice, showSave
                 <br />
                 <br />
                 <div>
-                    <label htmlFor="weeks">Week:</label>
+                    <label htmlFor="tags">Tag:</label>
                 </div>
                 <div>
                     <select
-                        id="weeks"
-                        name="weeks"
-                        value={values.week}
+                        id="tags"
+                        name="tags"
+                        value={values.tag}
                         onChange={e => {
-                            updateValue('week', e.target.value)
+                            updateValue('tag', e.target.value)
                         }}>
                         {
                             tagOptions.map((item) => {
@@ -199,15 +198,16 @@ function SubmitForm({ updateValue, values, selectedFood, selectedPrice, showSave
                     </select>
                 </div>
                 <div>
-                    <label htmlFor="options">Tag:</label>
+                    <label htmlFor="weeks">Week:</label>
                 </div>
                 <div>
                     <select
-                        id="options"
-                        name="options"
-                        value={values.tag}
+                        id="weeks"
+                        name="weeks"
+                        value={values.week}
                         onChange={e => {
-                            updateValue('tag', e.target.value)
+                            updateValue('week', e.target.value)
+                            console.log("week selected: ", e.target.value)
                         }}>
                         {
                             weekOptions.map((item) => {

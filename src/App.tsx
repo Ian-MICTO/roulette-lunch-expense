@@ -3,13 +3,13 @@ import FoodSpinner from './components/food-spinner';
 import SubmitForm from './components/submit-form';
 
 import { useEffect, useState } from 'react'
-import type { NotionFormData, TagOption, WeekOption } from './types';
+import type { Food, NotionFormData, TagOption, WeekOption } from './types';
 
 
 function App() {
   const [showSaveButton, setShowSaveButton] = useState<boolean>(false);
-  const [ricePrice, setRicePrice] = useState<number>(0);
   const [total, setTotal] = useState<number>(0);
+  const [rice, setRice] = useState<Food[]>([]);
 
   const [values, setValues] = useState<NotionFormData>({
     'name': "",
@@ -46,13 +46,16 @@ function App() {
           <FoodSpinner
             setShowSaveButton={setShowSaveButton}
             updateValue={updateValue}
-            setRicePrice={setRicePrice}
+            // setRicePrice={setRicePrice}
+            setTotal={setTotal}
+            setRice={setRice}
+            rice={rice}
             baseUrl={notionApiBaseUrl}
           />
           <SubmitForm
             updateValue={updateValue}
             // submitNotionForm={submitNotionForm}
-            setRicePrice={setRicePrice}
+            // setRicePrice={setRicePrice}
             setTotal={setTotal}
             total={total}
             values={values}
@@ -60,7 +63,7 @@ function App() {
             selectedFood={values.name}
             selectedPrice={values.price}
             showSaveButton={showSaveButton}
-            ricePrice={ricePrice}
+            rice={rice}
             baseUrl={notionApiBaseUrl}
           />
         </div>
