@@ -20,6 +20,8 @@ function FoodSpinner({ setShowSaveButton, updateValue, setTotal, setRice, rice, 
     const [currentIndex, setCurrentIndex] = useState<number>(0);
     const [hasStarted, setHasStarted] = useState<boolean>(false);
 
+    const [foodTypeOptions, setFoodTypeOptions] = useState<[]>([]);
+
     useEffect(() => {
         fetch(`${baseUrl}/get-food-list`)
             .then((res) => res.json())
