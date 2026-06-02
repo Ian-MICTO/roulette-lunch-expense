@@ -1,5 +1,5 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
-import type { Food, NotionFormData, TagOption, WeekOption } from "../types";
+import type { Food, NotionFormData, Option } from "../types";
 
 interface SubmitFormProps {
     updateValue: (field: keyof NotionFormData, value: string) => void;
@@ -32,8 +32,8 @@ function SubmitForm({
     // const [total, setTotal] = useState<number>(0);
     // const [rice, setRice] = useState<Food[]>([]);
     const [ricePrice, setRicePrice] = useState<number>(0);
-    const [tagOptions, setTagOptions] = useState<TagOption[]>([]);
-    const [weekOptions, setWeekOptions] = useState<WeekOption[]>([]);
+    const [tagOptions, setTagOptions] = useState<Option[]>([]);
+    const [weekOptions, setWeekOptions] = useState<Option[]>([]);
 
     useEffect(() => {
         // fetchTagOptions(notionApiBaseUrl)
@@ -80,7 +80,7 @@ function SubmitForm({
                 tag: values.tag,
                 riceQuantity: values.riceQuantity,
                 ricePrice: values.ricePrice,
-                week: values.week,
+                week: values.week
             })
         }).then((response) => response.json())
             .then(data => {

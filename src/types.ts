@@ -8,6 +8,11 @@ export type NotionFormData = {
     'week': string;
 }
 
+export type InitialFilter = {
+    'type': string;
+    'category': string;
+}
+
 export interface Food {
     'id': string;
     'name': string;
@@ -15,13 +20,14 @@ export interface Food {
     'tag': string;
 }
 
-export interface TagOption {
-    'id': string;
-    'name': string;
-}
-
-export interface WeekOption {
+export interface Option {
     'id': string;
     'name': string;
     'color': string;
 }
+
+// export interface WeekOption {
+//     'id': string;
+//     'name': string;
+//     'color': string;
+// }

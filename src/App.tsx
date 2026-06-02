@@ -3,7 +3,7 @@ import FoodSpinner from './components/food-spinner';
 import SubmitForm from './components/submit-form';
 
 import { useEffect, useState } from 'react'
-import type { Food, NotionFormData, TagOption, WeekOption } from './types';
+import type { Food, NotionFormData, Option } from './types';
 
 
 function App() {
